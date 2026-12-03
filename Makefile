@@ -4,11 +4,12 @@
 help:
 	@echo "make init | docker-up | docker-start | docker-stop | docker-down | logs"
 
-.env:
-	@umask 077; key=$$(openssl rand -hex 42) && password=$$(openssl rand -hex 20) && printf 'SUPERSET_SECRET_KEY=%s\nADMIN_PASSWORD=%s\nSUPERSET_PORT=8088\n' "$$key" "$$password" > $@
+.PHONY: env
+env:
+	sh demo/env.sh
 
-init docker-up docker-start: .env
-	docker compose up -d --wait
+init docker-up docker-start: env
+	docker compose up --build -d --wait
 
 docker-stop:
 	docker compose stop

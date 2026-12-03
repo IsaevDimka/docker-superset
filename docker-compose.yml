@@ -1,15 +1,55 @@
 x-superset: &superset
-  image: apache/superset:6.1.0
+  image: docker-superset-local:6.1.0
   environment:
     SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Run make init}
   volumes:
     - superset_home:/app/superset_home
 
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sales
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run make init}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "sales"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_DB: analytics
+      CLICKHOUSE_USER: loader
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Run make init}
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8123/ping | grep Ok"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+
   init:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+    volumes:
+      - superset_home:/app/superset_home
+      - ./demo:/demo:ro
     <<: *superset
     environment:
       SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Run make init}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Run make init}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run make init}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Run make init}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Run make init}
     healthcheck:
       disable: true
@@ -20,6 +60,7 @@ services:
         superset db upgrade
         superset fab create-admin --username admin --firstname Local --lastname Admin --email admin@localhost.test --password "$$ADMIN_PASSWORD"
         superset init
+        python /demo/setup.py
 
   superset:
     <<: *superset
@@ -38,3 +79,5 @@ services:
 
 volumes:
   superset_home:
+  postgres_data:
+  clickhouse_data:
