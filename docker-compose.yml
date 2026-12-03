@@ -47,7 +47,7 @@ services:
     <<: *superset
     environment:
       SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Run make init}
-      DEMO_PASSWORD: ${DEMO_PASSWORD:?Run make init}
+      DEMO_PASSWORD: "1805f914b2041bb0911c9073b24b7376a13098560fe74fb5"
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run make init}
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Run make init}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Run make init}

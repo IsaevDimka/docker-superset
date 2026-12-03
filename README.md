@@ -20,11 +20,10 @@ To change the local port, set `SUPERSET_PORT` in `.env` and run `make docker-up`
 
 ## Demo tour
 
-Sign in as `demo`. View the generated presenter password locally:
+Use the following credentials for the local demo. The initialization script sets the same password on every installation.
 
-```sh
-grep '^DEMO_PASSWORD=' .env
-```
+- Username: `demo`
+- Password: `1805f914b2041bb0911c9073b24b7376a13098560fe74fb5`
 
 1. Open [Sales overview](http://localhost:8088/superset/dashboard/demo-sales/). Start with total revenue, inspect the category mix, then hover over the monthly chart to compare four regions. Use the **Sales region** dashboard filter to narrow all three charts to one or more regions. The PostgreSQL dataset contains 12,000 synthetic orders from 2025.
 2. Open [Acquisition and sales](http://localhost:8088/superset/dashboard/demo-acquisition/). Compare sessions by channel and conversion by device with the PostgreSQL sales trend on the same dashboard. ClickHouse contains 4,380 daily channel/device aggregates for the same year. Conversion is total conversions divided by total sessions.

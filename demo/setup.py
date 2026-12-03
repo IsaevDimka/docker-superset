@@ -55,6 +55,7 @@ def provision():
                                 password=os.environ["DEMO_PASSWORD"])
     if not presenter:
         raise RuntimeError("Could not provision demo presenter")
+    sm.reset_password(presenter.id, os.environ["DEMO_PASSWORD"])
     role = sm.add_role("Local Demo Sources")
     if role not in presenter.roles:
         presenter.roles.append(role)
