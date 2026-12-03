@@ -1,13 +1,19 @@
 # Apache Superset
 
-Локальный стенд на официальном образе Apache Superset 6.1.0. Для запуска нужны Docker Compose, Make и OpenSSL.
+Run Apache Superset locally with the official 6.1.0 image. Install Docker with Docker Compose, Make, and OpenSSL, then start the stack:
 
 ```sh
 make init
 ```
 
-Откройте http://localhost:8088 и войдите под именем `admin`. Пароль можно посмотреть командой `grep '^ADMIN_PASSWORD=' .env`. Файл создаётся при первом запуске. Сохраните его вместе с резервной копией данных, поскольку в нём также находится ключ шифрования Superset.
+Open [Superset](http://localhost:8088) and sign in as `admin`. To see the password generated on first startup, run:
 
-Метаданные, пользователи и дашборды хранятся в SQLite в Docker-томе `superset_home`. Команды `make docker-stop` и `make docker-down` сохраняют том. Для повторного запуска используйте `make docker-start`, для просмотра журнала — `make logs`.
+```sh
+grep '^ADMIN_PASSWORD=' .env
+```
 
-Порт задаётся переменной `SUPERSET_PORT` в `.env`. После изменения выполните `make docker-up`.
+Back up `.env` alongside your data. It contains the Superset encryption key as well as the admin password.
+
+Superset stores metadata, including users and dashboards, in a SQLite database on the `superset_home` Docker volume. Both `make docker-stop` and `make docker-down` preserve the volume. Run `make docker-start` to start the stack again or `make logs` to follow the application logs.
+
+To change the local port, set `SUPERSET_PORT` in `.env` and run `make docker-up`.
