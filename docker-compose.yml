@@ -1,0 +1,40 @@
+x-superset: &superset
+  image: apache/superset:6.1.0
+  environment:
+    SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Run make init}
+  volumes:
+    - superset_home:/app/superset_home
+
+services:
+  init:
+    <<: *superset
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Run make init}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Run make init}
+    healthcheck:
+      disable: true
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        superset db upgrade
+        superset fab create-admin --username admin --firstname Local --lastname Admin --email admin@localhost.test --password "$$ADMIN_PASSWORD"
+        superset init
+
+  superset:
+    <<: *superset
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SUPERSET_PORT:-8088}:8088"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8088/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  superset_home:
